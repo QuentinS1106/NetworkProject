@@ -29,9 +29,7 @@ public class TCPServer {
                 ClientConnection client = new ClientConnection(connection);
                 clients.execute(client);
                 connections.add(client);
-            } catch (SocketTimeoutException e) {
-                System.out.println("Yeah it's working");
-            }
+            } catch (SocketTimeoutException e) {}
         }
 
         closeAll();
