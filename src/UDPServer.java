@@ -15,10 +15,6 @@ public class UDPServer {
         // // UDP requires declaring a place to hold the data
         byte[] data = new byte[MAX_MESSAGE_LENGTH];
         DatagramPacket p = new DatagramPacket(data, data.length);
-        // socket.receive(p);
-        // // This is neccessary to convert the data in the packet to readable things
-        // String s = new String(p.getData(), 0, p.getLength());
-        // System.out.println(s);
 
         while (true) { 
             socket.receive(p);
@@ -26,7 +22,21 @@ public class UDPServer {
             if (!isConnected(port)) {
                 clients.add(new Client(port));
             }
-            sendToAll(new String(p.getData(), 0, p.getLength()), socket);
+
+            
+            String message = new String(p.getData(), 0, p.getLength());
+            if (message.equals("CLOSE")) {
+                for (Client c : clients) {
+                    if (c.getPort() == p.getPort()) {
+                        System.out.println("CLOSING PORT " + p.getPort());
+                        c.close();
+                    }
+                }
+            }
+            // Don't send initial message or closing message back
+            else if (!message.equals("OPEN")) {
+                sendToAll(new String(p.getData(), 0, p.getLength()), socket);
+            }
         }
     }
 
@@ -40,8 +50,10 @@ public class UDPServer {
     public static void sendToAll(String message, DatagramSocket socket) throws UnknownHostException, IOException {
         byte[] data = message.getBytes();
         for (Client c : clients) {
-            DatagramPacket p = new DatagramPacket(data, data.length, InetAddress.getLocalHost(), c.getPort());
-            socket.send(p);
+            if (isConnected(c.getPort())) {
+                DatagramPacket p = new DatagramPacket(data, data.length, InetAddress.getLocalHost(), c.getPort());
+                socket.send(p);
+            }
         }
     }
 
