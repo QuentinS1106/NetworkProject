@@ -37,8 +37,15 @@ public class UDPClient {
                 while (open) {
                     try {
                         socket.receive(p);
-                        System.out.println(new String(p.getData(), 0, p.getLength()));
-                        System.out.println();
+
+                        String message = new String(p.getData(), 0, p.getLength());
+                        if (message.equals("CLOSE")) {
+                            open = false;
+                            System.out.println("The server has closed. Press enter to exit.\n");
+                        } else {
+                            System.out.println(message);
+                            System.out.println();
+                        }
                     } catch (Exception e) {}
                 }
             } catch (Exception e) {}
